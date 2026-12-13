@@ -66,7 +66,15 @@
   .marble-source > :last-child { flex: 1; }
   .marble-pet { flex: 0 0 54px; }
   .marble-pet .fan { position: static; width: 100%; animation: none; }
-  .pile { display: flex; flex-wrap: wrap; justify-content: center; min-height: 24px; gap: 1px; align-content: center; }
+  .pile {
+    display: grid; grid-template-columns: repeat(14, 6px); justify-content: start;
+    height: 70px; gap: 1px; align-content: center;
+  }
+  .pile.marble-grid {
+    grid-template-columns: repeat(var(--marble-columns), 6px);
+    justify-content: center;
+  }
+  .cup-number { display: block; color: var(--muted); font-size: .68rem; }
   .division-marbles i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   .glasses { display: grid; grid-template-columns: repeat(var(--glasses), minmax(0, 1fr)); gap: 3px; }
   .glass {

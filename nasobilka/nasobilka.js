@@ -327,6 +327,8 @@ function stopDivisionHint() {
   clearTimeout(S.helpTimer);
   clearTimeout(S.marbleTimer);
   S.marbleFlight?.cancel();
+  S.sweep?.forEach(animation => animation.cancel());
+  S.sweep = null;
   S.flyingMarble?.remove();
   $('division-help').hidden = true;
 }
@@ -339,9 +341,12 @@ function startDivisionHint() {
   const total = a * b;
   const panel = $('division-marbles');
   panel.style.setProperty('--glasses', a);
+  panel.style.setProperty('--marble-columns', b);
   panel.innerHTML = `<div class="marble-source"><div class="marble-pet"></div><div><span>${t('division.left')}</span>
-    <strong>${total}</strong><div class="pile" aria-hidden="true">${'<i></i>'.repeat(total)}</div></div></div>
-    <div class="glasses">${'<div><div class="glass" aria-hidden="true"></div><strong>0</strong></div>'.repeat(a)}</div>`;
+    <strong>${total}</strong><div class="pile marble-grid" aria-hidden="true">${'<i></i>'.repeat(total)}</div></div></div>
+    <div class="glasses">${Array.from({ length: a }, (_, i) =>
+      `<div><span class="cup-number">${i + 1}</span><div class="glass" aria-hidden="true"></div><strong>0</strong></div>`
+    ).join('')}</div>`;
   const fan = $('fan');
   fan.dataset.pet = data.settings.pet === 'snail' ? 'snail' : 'dragon';
   panel.querySelector('.marble-pet').append(fan);
@@ -349,7 +354,30 @@ function startDivisionHint() {
   const left = panel.querySelector('.marble-source strong');
   const pile = panel.querySelector('.pile');
   const glasses = panel.querySelector('.glasses').children;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const marbles = [...pile.children];
   let dealt = 0;
+
+  function gatherMarbles() {
+    const gridPositions = marbles.map(marble => marble.getBoundingClientRect());
+    pile.classList.remove('marble-grid');
+    if (!reducedMotion) {
+      S.sweep = marbles.map((marble, i) => {
+        const start = gridPositions[i];
+        const end = marble.getBoundingClientRect();
+        return marble.animate([
+          { transform: `translate(${start.left - end.left}px, ${start.top - end.top}px)` },
+          { transform: 'translate(0, 0)' },
+        ], { duration: 360, delay: (i % b) * 22, fill: 'backwards', easing: 'ease-in-out' });
+      });
+      S.sweep.push(fan.animate([
+        { transform: 'translateX(0)' }, { transform: 'translateX(18px) rotate(12deg)' },
+        { transform: 'translateX(0)' },
+      ], 550));
+    }
+    S.marbleTimer = setTimeout(dealMarble, reducedMotion ? 0 : 580);
+  }
+
   function dealMarble() {
     const glass = glasses[dealt % a];
     const marble = pile.lastElementChild;
@@ -358,12 +386,12 @@ function startDivisionHint() {
     const landing = marble.getBoundingClientRect();
     const x = hand.left + hand.width * .72 - landing.left;
     const y = hand.top + hand.height * .64 - landing.top;
-    // Slow down over the final throws so each glass's last marble is easy to follow.
-    const finalThrows = Math.min(total, Math.max(a, 3));
-    const slowdown = Math.max(0, (dealt + 1 - (total - finalThrows)) / finalThrows);
-    const duration = Math.round(150 + 230 * slowdown);
+    // Start briskly for a large pile and slow down throughout the round.
+    const progress = total === 1 ? 1 : dealt / (total - 1);
+    const startSpeed = total <= 20 ? 145 : 65;
+    const duration = Math.round(startSpeed + (340 - startSpeed) * progress);
     S.flyingMarble = marble;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!reducedMotion) {
       S.marbleFlight = marble.animate([
         { transform: `translate(${x}px, ${y}px)` },
         { transform: `translate(${x / 2}px, ${y / 2 - 20}px)` },
@@ -375,10 +403,10 @@ function startDivisionHint() {
       S.flyingMarble = null;
       glass.lastElementChild.textContent = Math.floor(dealt / a) + 1;
       left.textContent = total - ++dealt;
-      if (dealt < total) S.marbleTimer = setTimeout(dealMarble, Math.round(35 + 185 * slowdown));
+      if (dealt < total) S.marbleTimer = setTimeout(dealMarble, Math.round(10 + 90 * progress));
     }, duration);
   }
-  S.marbleTimer = setTimeout(dealMarble, 350);
+  S.marbleTimer = setTimeout(gatherMarbles, reducedMotion ? 0 : 550);
 }
 
 function nextProblem() {

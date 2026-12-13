@@ -178,6 +178,12 @@ if (division) M.addStrings({
     op: ':',
     'start.tables': 'Kterými čísly dělit?',
     'start.division': 'Přejít na násobilku',
+    'start.viz': 'Obdélník dělení',
+    'start.vizOn': 'Ukazovat obdélník',
+    'division.help': 'Rozděl kuličky do skleniček',
+    'division.left': 'Zbývá rozdělit',
+    'division.retry': 'Zkus to znovu.',
+    'd.marbles': 'skleničky',
     'start.vizNote': 'Obdélník ukazuje dělenec rozdělený do stejných řádků. Dělitel určuje počet řádků a výsledek je počet čtverečků v jednom řádku.',
     'viz.label': '{total} čtverečků v {a} řádcích, po {b} v každém',
     'map.title': 'Mapa dělení',
@@ -192,6 +198,12 @@ if (division) M.addStrings({
     op: '÷',
     'start.tables': 'Which divisors?',
     'start.division': 'Go to times tables',
+    'start.viz': 'Division rectangle',
+    'start.vizOn': 'Show rectangle',
+    'division.help': 'Share the marbles among the glasses',
+    'division.left': 'Marbles left',
+    'division.retry': 'Try again.',
+    'd.marbles': 'glasses',
     'start.vizNote': 'The rectangle shows the dividend split into equal rows. The divisor is the number of rows and the answer is the number of squares in each row.',
     'viz.label': '{total} squares in {a} rows, {b} in each',
     'map.title': 'Division map',
@@ -307,10 +319,56 @@ function startSession() {
   nextProblem();
 }
 
+function showDivisionHint() {
+  $('division-help').hidden = S.usedHint;
+}
+
+function stopDivisionHint() {
+  clearTimeout(S.helpTimer);
+  clearTimeout(S.marbleTimer);
+  $('division-help').hidden = true;
+}
+
+function startDivisionHint() {
+  if (!S || S.busy || S.usedHint) return;
+  stopDivisionHint();
+  S.usedHint = true;
+  const { a, b } = S.queue[S.idx];
+  const total = a * b;
+  const panel = $('division-marbles');
+  panel.style.setProperty('--glasses', a);
+  panel.innerHTML = `<div class="marble-source"><span>${t('division.left')}</span>
+    <strong>${total}</strong><div class="pile" aria-hidden="true">${'<i></i>'.repeat(total)}</div></div>
+    <div class="glasses">${'<div><div class="glass" aria-hidden="true"></div><strong>0</strong></div>'.repeat(a)}</div>`;
+  panel.hidden = false;
+  const left = panel.querySelector('.marble-source strong');
+  const pile = panel.querySelector('.pile');
+  const glasses = panel.querySelector('.glasses').children;
+  let dealt = 0;
+  function dealMarble() {
+    const glass = glasses[dealt % a];
+    glass.firstElementChild.append(pile.lastElementChild);
+    glass.lastElementChild.textContent = Math.floor(dealt / a) + 1;
+    left.textContent = total - ++dealt;
+    if (dealt < total) S.marbleTimer = setTimeout(dealMarble, dealt < 2 * a ? 250 : 70);
+  }
+  S.marbleTimer = setTimeout(dealMarble, 350);
+}
+
 function nextProblem() {
   if (S.idx >= S.queue.length) return finishSession();
   const { a, b } = S.queue[S.idx];
   Object.assign(S, { input: '', mode: 'answer', busy: false, firstKey: null, away: document.hidden, viz: data.settings.showVisual });
+  if (division) {
+    Object.assign(S, { failed: false, usedHint: false });
+    $('division-marbles').hidden = true;
+    $('division-help').hidden = true;
+    $('division-toggle').hidden = false;
+    $('division-toggle').setAttribute('aria-pressed', S.viz);
+    $('division-toggle').textContent = t('start.viz');
+    $('division-help').setAttribute('aria-label', t('division.help'));
+    S.helpTimer = setTimeout(showDivisionHint, 5000);
+  }
   $('fan').dataset.pet = data.settings.pet || 'dragon';
   $('viz').innerHTML = S.viz ? vizHtml(a, b) : '';
   const [left, right] = operands(a, b);
@@ -329,6 +387,7 @@ const renderAnswer = () => { $('answer').textContent = S.input; };
 function press(k) {
   if (!S || S.busy) return;
   if (k === 'ok') return submit();
+  if (division && /^[0-9]$/.test(k)) $('answer').classList.remove('wrong');
   if (k === 'del') S.input = S.input.slice(0, -1);
   else if (S.input.length < 3) {
     if (S.firstKey == null) S.firstKey = performance.now() - S.t0;
@@ -360,23 +419,41 @@ function submit() {
     a, b, ans: val, ok,
     ms: timed ? Math.round(performance.now() - S.t0) : null,
     first: timed && S.firstKey != null ? Math.round(S.firstKey) : null,
-    t: Date.now(), sid: S.id, ...(item.retry && { retry: true }),
+    t: Date.now(), sid: S.id, ...((item.retry || S.failed) && { retry: true }),
     ...(S.viz && { vis: 1 }),
+    ...(S.usedHint && { marbles: 1 }),
   });
   persist();
 
   S.busy = true;
   $('answer').classList.add(ok ? 'ok' : 'wrong');
   feedback(ok, timed && S.firstKey != null && (performance.now() - S.t0) <= data.settings.fastSec * 1000 && !item.retry);
-  if (ok) { setTimeout(() => { S.idx++; nextProblem(); }, 450); return; }
+  const round = S;
+  if (ok) {
+    if (division) stopDivisionHint();
+    setTimeout(() => { if (S === round) { S.idx++; nextProblem(); } }, 450);
+    return;
+  }
 
   const k = key(a, b);
-  if ((S.retries[k] || 0) < RETRIES) {
+  if (!S.failed && (S.retries[k] || 0) < RETRIES) {
     S.retries[k] = (S.retries[k] || 0) + 1;
     S.queue.splice(Math.min(S.idx + 1 + RETRY_GAP, S.queue.length), 0, { a, b, retry: true });
     $('pcount').textContent = `${S.idx + 1} / ${S.queue.length}`;
   }
+  if (division) {
+    S.failed = true;
+    clearTimeout(S.helpTimer);
+    showDivisionHint();
+    $('hint').textContent = t('division.retry');
+    S.busy = false;
+    S.input = '';
+    S.firstKey = null;
+    renderAnswer();
+    return;
+  }
   setTimeout(() => {
+    if (S !== round) return;
     Object.assign(S, { busy: false, mode: 'copy', input: '' });
     $('answer').className = 'answer copy';
     $('hint').innerHTML = t('practice.copy', { q: q(a, b), c });
@@ -413,6 +490,7 @@ function saveSessionRecord() {
 }
 
 function finishSession() {
+  if (division) stopDivisionHint();
   const mine = saveSessionRecord();
   const before = S.before;
   S = null;
@@ -646,7 +724,7 @@ function detailHtml(k, stats) {
   const rows = all.slice(-8).reverse().map(x => `
     <tr><td>${M.fmtDate(x.t)}</td>
       <td class="${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'} ${x.ans}</td>
-      <td>${x.ms != null ? secs(x.ms) : t('d.noTime')}${x.retry ? ` <span class="muted small">(${t('d.retry')})</span>` : ''}${x.vis ? ` <span class="muted small">(${t('d.vis')})</span>` : ''}${NS.ignored(data.attempts).has(x) ? ` <span class="muted small">(${t('d.skipped')})</span>` : ''}</td></tr>`).join('');
+      <td>${x.ms != null ? secs(x.ms) : t('d.noTime')}${x.retry ? ` <span class="muted small">(${t('d.retry')})</span>` : ''}${x.vis ? ` <span class="muted small">(${t('d.vis')})</span>` : ''}${x.marbles ? ` <span class="muted small">(${t('d.marbles')})</span>` : ''}${NS.ignored(data.attempts).has(x) ? ` <span class="muted small">(${t('d.skipped')})</span>` : ''}</td></tr>`).join('');
 
   return head + `
     <div style="margin-top:12px">
@@ -793,13 +871,23 @@ $('keypad').onclick = e => {
   const b = e.target.closest('[data-k]');
   if (b) press(b.dataset.k);
 };
+$('division-help').onclick = startDivisionHint;
+$('division-toggle').onclick = () => {
+  if (!S) return;
+  S.viz = !S.viz;
+  data.settings.showVisual = S.viz;
+  persist();
+  const { a, b } = S.queue[S.idx];
+  $('viz').innerHTML = S.viz ? vizHtml(a, b) : '';
+  $('division-toggle').setAttribute('aria-pressed', S.viz);
+};
 $('quit').onclick = () => { if (S) finishSession(); };
 
 document.addEventListener('keydown', e => {
   if (view !== 'practice' || e.metaKey || e.ctrlKey || e.altKey) return;
   if (/^[0-9]$/.test(e.key)) press(e.key);
   else if (e.key === 'Backspace') press('del');
-  else if (e.key === 'Enter') press('ok');
+  else if (e.key === 'Enter' && !e.target.closest?.('#division-help, #division-toggle')) press('ok');
   else return;
   e.preventDefault();
 });

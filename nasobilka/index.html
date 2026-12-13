@@ -54,6 +54,29 @@
   .viz .v5 { stroke: var(--bg); stroke-width: 2; opacity: .9; fill: none; }
   .detail-viz { width: 190px; margin: 12px 0 0; }
 
+  .division-help {
+    position: absolute; z-index: 1; right: 12px; top: 44px;
+    width: 44px; height: 44px; border-radius: 50% 50% 50% 8px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    color: var(--accent); font: inherit; font-size: 1.4rem; font-weight: 700; cursor: pointer;
+  }
+  .division-toggle { margin: 0 auto 6px; }
+  .division-marbles { width: min(100%, 340px); margin: 6px auto; text-align: center; }
+  .marble-source { font-size: .85rem; }
+  .pile { display: flex; flex-wrap: wrap; justify-content: center; min-height: 24px; gap: 1px; align-content: center; }
+  .division-marbles i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .glasses { display: grid; grid-template-columns: repeat(var(--glasses), minmax(0, 1fr)); gap: 3px; }
+  .glass {
+    display: flex; flex-wrap: wrap; align-content: end; justify-content: center; gap: 1px;
+    height: 44px; box-sizing: border-box; padding: 2px; border: 2px solid var(--line-strong);
+    border-top: 0; border-radius: 0 0 6px 6px; background: var(--surface-2);
+  }
+  .glass i:last-child { animation: marble-drop .16s ease-out; }
+  @keyframes marble-drop { from { transform: translateY(-18px); opacity: .4; } }
+  @media (prefers-reduced-motion: reduce) { .glass i:last-child { animation: none; } }
+  .practice:has(.division-toggle:not([hidden])) .hint { min-height: 0; margin: 2px 0; }
+  .practice:has(.division-toggle:not([hidden])) .keypad button { height: clamp(44px, 8dvh, 60px); }
+
   /* ---- pet: little dragon / snail familiar beside the problem ---- */
   .practice { position: relative; }
   .fan { position: absolute; right: 0; top: 34px; width: clamp(66px, 19vw, 96px); pointer-events: none; animation: fanidle 2.6s ease-in-out infinite; }
@@ -246,7 +269,10 @@
         <path class="m flat" d="M19 83q4-2 8 0" stroke="#25323a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
       </svg>
     </div>
+    <button type="button" class="division-help" id="division-help" aria-controls="division-marbles" hidden>?</button>
+    <button type="button" class="chip division-toggle" id="division-toggle" aria-controls="viz" aria-pressed="false" hidden></button>
     <div class="viz" id="viz"></div>
+    <div class="division-marbles" id="division-marbles" hidden></div>
     <p class="hint" id="hint"></p>
     <div class="keypad" id="keypad">
       <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>

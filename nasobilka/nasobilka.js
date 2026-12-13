@@ -326,6 +326,8 @@ function showDivisionHint() {
 function stopDivisionHint() {
   clearTimeout(S.helpTimer);
   clearTimeout(S.marbleTimer);
+  S.marbleFlight?.cancel();
+  S.flyingMarble?.remove();
   $('division-help').hidden = true;
 }
 
@@ -337,9 +339,12 @@ function startDivisionHint() {
   const total = a * b;
   const panel = $('division-marbles');
   panel.style.setProperty('--glasses', a);
-  panel.innerHTML = `<div class="marble-source"><span>${t('division.left')}</span>
-    <strong>${total}</strong><div class="pile" aria-hidden="true">${'<i></i>'.repeat(total)}</div></div>
+  panel.innerHTML = `<div class="marble-source"><div class="marble-pet"></div><div><span>${t('division.left')}</span>
+    <strong>${total}</strong><div class="pile" aria-hidden="true">${'<i></i>'.repeat(total)}</div></div></div>
     <div class="glasses">${'<div><div class="glass" aria-hidden="true"></div><strong>0</strong></div>'.repeat(a)}</div>`;
+  const fan = $('fan');
+  fan.dataset.pet = data.settings.pet === 'snail' ? 'snail' : 'dragon';
+  panel.querySelector('.marble-pet').append(fan);
   panel.hidden = false;
   const left = panel.querySelector('.marble-source strong');
   const pile = panel.querySelector('.pile');
@@ -347,10 +352,31 @@ function startDivisionHint() {
   let dealt = 0;
   function dealMarble() {
     const glass = glasses[dealt % a];
-    glass.firstElementChild.append(pile.lastElementChild);
-    glass.lastElementChild.textContent = Math.floor(dealt / a) + 1;
-    left.textContent = total - ++dealt;
-    if (dealt < total) S.marbleTimer = setTimeout(dealMarble, dealt < 2 * a ? 250 : 70);
+    const marble = pile.lastElementChild;
+    const hand = fan.getBoundingClientRect();
+    glass.firstElementChild.append(marble);
+    const landing = marble.getBoundingClientRect();
+    const x = hand.left + hand.width * .72 - landing.left;
+    const y = hand.top + hand.height * .64 - landing.top;
+    // Slow down over the final throws so each glass's last marble is easy to follow.
+    const finalThrows = Math.min(total, Math.max(a, 3));
+    const slowdown = Math.max(0, (dealt + 1 - (total - finalThrows)) / finalThrows);
+    const duration = Math.round(150 + 230 * slowdown);
+    S.flyingMarble = marble;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      S.marbleFlight = marble.animate([
+        { transform: `translate(${x}px, ${y}px)` },
+        { transform: `translate(${x / 2}px, ${y / 2 - 20}px)` },
+        { transform: 'translate(0, 0)' },
+      ], { duration, easing: 'ease-in-out' });
+      fan.animate([{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '0deg' }], duration);
+    }
+    S.marbleTimer = setTimeout(() => {
+      S.flyingMarble = null;
+      glass.lastElementChild.textContent = Math.floor(dealt / a) + 1;
+      left.textContent = total - ++dealt;
+      if (dealt < total) S.marbleTimer = setTimeout(dealMarble, Math.round(35 + 185 * slowdown));
+    }, duration);
   }
   S.marbleTimer = setTimeout(dealMarble, 350);
 }
@@ -369,6 +395,7 @@ function nextProblem() {
     $('division-help').setAttribute('aria-label', t('division.help'));
     S.helpTimer = setTimeout(showDivisionHint, 5000);
   }
+  if (division) $('division-help').before($('fan'));
   $('fan').dataset.pet = data.settings.pet || 'dragon';
   $('viz').innerHTML = S.viz ? vizHtml(a, b) : '';
   const [left, right] = operands(a, b);

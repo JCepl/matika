@@ -62,7 +62,10 @@
   }
   .division-toggle { margin: 0 auto 6px; }
   .division-marbles { width: min(100%, 340px); margin: 6px auto; text-align: center; }
-  .marble-source { font-size: .85rem; }
+  .marble-source { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+  .marble-source > :last-child { flex: 1; }
+  .marble-pet { flex: 0 0 54px; }
+  .marble-pet .fan { position: static; width: 100%; animation: none; }
   .pile { display: flex; flex-wrap: wrap; justify-content: center; min-height: 24px; gap: 1px; align-content: center; }
   .division-marbles i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   .glasses { display: grid; grid-template-columns: repeat(var(--glasses), minmax(0, 1fr)); gap: 3px; }
@@ -71,9 +74,6 @@
     height: 44px; box-sizing: border-box; padding: 2px; border: 2px solid var(--line-strong);
     border-top: 0; border-radius: 0 0 6px 6px; background: var(--surface-2);
   }
-  .glass i:last-child { animation: marble-drop .16s ease-out; }
-  @keyframes marble-drop { from { transform: translateY(-18px); opacity: .4; } }
-  @media (prefers-reduced-motion: reduce) { .glass i:last-child { animation: none; } }
   .practice:has(.division-toggle:not([hidden])) .hint { min-height: 0; margin: 2px 0; }
   .practice:has(.division-toggle:not([hidden])) .keypad button { height: clamp(44px, 8dvh, 60px); }
 

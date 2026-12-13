@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4a3aa7">
+  <title>Geometrické sítě · Matika</title>
+  <link rel="stylesheet" href="../shared/core.css">
+  <link rel="stylesheet" href="../shared/number-pad.css">
+  <link rel="stylesheet" href="geometry.css">
+</head>
+<body>
+  <header class="matika-header"><div class="matika-header-inner">
+    <a class="matika-brand" href="../index.html"><img src="../icons/icon-192.png" alt="">Matika</a>
+  </div></header>
+  <main class="wrap geometry">
+    <h1>Geometrické sítě</h1>
+    <div class="geometry-controls practice-options">
+      <div class="chips" id="net" role="group" aria-label="Druh sítě">
+        <button class="chip" type="button" data-net="square" aria-pressed="true">Čtvercová</button>
+        <button class="chip" type="button" data-net="triangle" aria-pressed="false">Trojúhelníková</button>
+      </div>
+      <div class="chips" id="topic" role="group" aria-label="Co počítáme">
+        <button class="chip" type="button" data-topic="area" aria-pressed="true">Obsah</button>
+        <button class="chip" type="button" data-topic="outline" aria-pressed="false">Obvod</button>
+      </div>
+    </div>
+    <section class="practice-panel task" aria-labelledby="question">
+      <div class="task-heading">
+        <h2 id="question"></h2>
+        <span class="pcount" id="counter"></span>
+      </div>
+      <div class="board" id="board">
+        <canvas id="grid" aria-hidden="true"></canvas>
+        <div id="spots" class="spots" role="group" aria-label="Barevné dílky obrazce"></div>
+      </div>
+      <p class="grid-note" id="gridNote"></p>
+    </section>
+    <div id="entry">
+      <div class="answer geometry-answer" id="answer" aria-live="polite" aria-label="Zadané číslo"></div>
+      <div class="keypad" id="keypad">
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+        <button type="button" class="k-del" data-k="del" aria-label="Smazat číslici">⌫</button><button type="button" data-k="0">0</button><button type="button" class="k-ok" data-k="ok">OK</button>
+      </div>
+    </div>
+    <div class="geometry-result">
+      <p id="feedback" aria-live="polite"></p>
+      <button type="button" class="btn primary" id="next" hidden>Další úloha</button>
+    </div>
+    <p class="grid-note"><a href="cermat.html">Úlohy a varianty z CERMATu</a></p>
+  </main>
+  <script src="geometry.js"></script>
+</body>
+</html>

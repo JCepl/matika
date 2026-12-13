@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>O kolik a kolikrát · Matika</title>
+  <link rel="stylesheet" href="../shared/core.css">
+  <link rel="stylesheet" href="../shared/number-pad.css">
+  <link rel="stylesheet" href="visual.css">
+  <style>
+    main { max-width: 38rem; margin: auto; padding: 1.25rem; }
+    #statement { font-size: 1.25rem; }
+    label { display: grid; gap: .4rem; }
+    #feedback { min-height: 3em; }
+    .comparison-practice { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+    .comparison-practice #practice { width: 100%; text-align: center; }
+    .comparison-practice #statement { margin: .25rem 0 .45rem; }
+    .comparison-practice .ptop { margin-bottom: .75rem; }
+    .comparison-practice #question { font-weight: 650; margin: 0; }
+    .number-display { margin: .35rem auto; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; width: fit-content; }
+    .keypad { margin: 0 auto; }
+    #next { display: block; margin: .75rem auto 0; }
+    .comparison-practice #feedback { min-height: 2.8em; margin: .35rem 0; }
+    .comparison-practice #sourceDetails { margin-top: .75rem; }
+    .begin { margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <header class="matika-header"><div class="matika-header-inner"><a class="matika-brand" href="../index.html"><img src="../icons/icon-192.png" alt="">Matika</a></div></header>
+  <main>
+    <h1 id="pageTitle">O kolik a kolikrát</h1>
+    <p id="tracking" aria-live="polite"></p>
+    <div id="comparisonStart">
+    <div id="comparisonModes" class="comparison-modes practice-options" role="group" aria-label="Počet vztahů">
+      <button type="button" class="mode-card" data-mode="single" aria-pressed="true">
+        <strong>Jeden vztah</strong>
+        <span>Porovnej dva počty</span>
+      </button>
+      <button type="button" class="mode-card" data-mode="chain" aria-pressed="false">
+        <strong>Dva vztahy</strong>
+        <span>Tři postavy v jednom zadání</span>
+      </button>
+    </div>
+    <button class="btn primary big begin" id="begin" type="button">Začít</button>
+    </div>
+    <label id="visualModes" for="mode" hidden>Téma
+      <select id="mode">
+        <option value="parts">Část, celek a zbytek</option>
+        <option value="total">Součet a vztah</option>
+        <option value="rate">Čas a vzdálenost</option>
+        <option value="shared">Společná část</option>
+        <option value="gaps">Body a mezery</option>
+      </select>
+    </label>
+    <p id="progress" hidden></p>
+    <div id="practiceArea">
+    <div class="ptop" id="trainingProgress" hidden>
+      <div class="pbar" aria-hidden="true"><div id="pfill"></div></div>
+      <span class="pcount" id="pcount"></span>
+      <button class="btn ghost" id="quitRound" type="button">Ukončit</button>
+    </div>
+    <form id="practice" class="practice-panel" hidden>
+      <p id="statement"></p>
+      <p id="question"></p>
+      <fieldset id="diagram" class="diagram" hidden>
+        <legend id="diagramPrompt"></legend>
+        <div id="picture"></div>
+      </fieldset>
+      <div class="answer number-display" id="numberDisplay" aria-live="polite" aria-label="Zadané číslo"></div>
+      <p id="feedback" aria-live="polite"></p>
+    <div class="keypad" id="keypad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="del" class="k-del" aria-label="Smazat číslici">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="k-ok">OK</button>
+    </div>
+
+      <button class="btn primary" id="next" type="button" hidden>Další</button>
+      <details id="sourceDetails">
+        <summary>Původní zadání</summary>
+        <p id="original"></p>
+        <a id="source"></a>
+      </details>
+    </form>
+    </div>
+    <section id="summary" hidden>
+      <p id="result"></p>
+      <button class="btn primary" id="again" type="button">Nové kolo</button>
+      <button class="btn ghost" id="changeMode" type="button">Změnit počet vztahů</button>
+    </section>
+  </main>
+  <script src="../shared/core.js"></script>
+  <script src="cermat.js"></script>
+  <script src="visual.js"></script>
+  <script src="practice.js"></script>
+</body>
+</html>

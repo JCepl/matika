@@ -1,0 +1,22 @@
+/* Layout shared by the number-pad practice screens. */
+  .ptop { width: 100%; display: flex; align-items: center; gap: 12px; }
+  .pbar { flex: 1; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .pbar div { height: 100%; background: var(--accent); border-radius: 999px; transition: width .25s; }
+  .pcount { font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 4.5ch; text-align: right; }
+  .answer {
+    min-width: 2.3ch; text-align: center; border-bottom: 5px solid var(--line-strong);
+    color: var(--accent); transition: color .15s, border-color .15s;
+  }
+  .answer:empty::before { content: "\00a0"; }
+  .answer.ok { color: var(--good-ink); border-color: var(--good); }
+  .answer.wrong { color: var(--bad-ink); border-color: var(--bad); text-decoration: line-through; text-decoration-thickness: 4px; }
+  .answer.copy { border-color: var(--warn); }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 340px; }
+  .keypad button {
+    font: inherit; font-size: 1.9rem; font-weight: 600; height: 68px; border-radius: 16px;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  .keypad button:active { background: var(--surface-2); transform: scale(.97); }
+  .keypad .k-ok { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-size: 1.4rem; }
+  .keypad .k-del { font-size: 1.5rem; color: var(--ink-2); }

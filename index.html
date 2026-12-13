@@ -20,6 +20,9 @@
 <style>
   main.wrap { max-width: 560px; padding: 20px 16px calc(32px + env(safe-area-inset-bottom)); }
   h1 { font-size: 2rem; margin-top: 12px; }
+  #install { margin-left: auto; }
+  .install-help { width: 100%; padding: .75rem; background: var(--surface-2); border-radius: var(--radius); }
+  .install-help p:last-child { margin-bottom: 0; }
   .lead { color: var(--ink-2); }
   .block { margin: 0 0 16px; }
   .name-form { display: grid; gap: 12px; margin: 16px 0 24px; }
@@ -32,18 +35,30 @@
   .meter .warn { background: var(--warn); }
   .meter .bad { background: var(--bad); }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .9rem; color: var(--ink-2); }
-  .app { display: flex; align-items: center; gap: 16px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; margin-bottom: 12px; min-height: 88px; }
-  .app:active { background: var(--surface-2); }
-  .app svg { width: 64px; height: 64px; flex: none; border-radius: 10px; background: var(--accent); padding: 4px; }
-  .app h3 { margin: 0 0 2px; font-size: 1.2rem; }
-  .app p { margin: 0; color: var(--ink-2); font-size: .95rem; }
-  .app .ico { width: 64px; height: 64px; flex: none; border-radius: 10px; background: #eee8ff; color: var(--accent); display: grid; place-items: center; font-size: 1.6rem; font-weight: 800; }
+  .app-tile { margin-bottom: .7rem; }
+  .arithmetic-group { margin: 0 0 1rem; }
+  .arithmetic-group > h2, .problem-group > h2 { font-size: 1.05rem; margin: 0 0 .55rem; }
+  .arithmetic-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+  .arithmetic-cards .app-tile { margin-bottom: 0; }
+  @media (max-width: 460px) {
+    .arithmetic-cards { grid-template-columns: 1fr; }
+  }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 8px; }
   .row .btn { min-height: 44px; }
   .msg { color: var(--ink-2); min-height: 1.5em; }
 </style>
 </head>
 <body>
+<header class="matika-header">
+  <div class="matika-header-inner">
+    <a class="matika-brand" href="index.html"><img src="icons/icon-192.png" alt="">Matika</a>
+    <button class="btn" type="button" id="install" aria-expanded="false" aria-controls="installHelp">Přidat na plochu</button>
+    <div id="installHelp" class="install-help" hidden>
+      <p><strong>iPhone nebo iPad:</strong> V Safari vyber Sdílet → Přidat na plochu. Pokud se zobrazí volba Otevřít jako webovou aplikaci, zapni ji.</p>
+      <p><strong>Android nebo počítač:</strong> V nabídce prohlížeče vyber Instalovat aplikaci nebo Přidat na plochu.</p>
+    </div>
+  </div>
+</header>
 <main class="wrap" id="app"></main>
 
 <script src="shared/core.js"></script>
@@ -64,8 +79,18 @@
       'u.notMe': 'Nejsem {name}',
       'u.apps': 'Co budeme dělat?',
       'u.linked': 'Zařízení je připojené.',
+      'app.arithmetic': 'Násobení a dělení',
+      'app.problemGroup': 'Slovní úlohy a geometrie',
       'app.nasobilka': 'Násobilka',
       'app.nasobilka.d': 'Procvič si násobení a uvidíš, co už ti jde samo.',
+      'app.compare': 'O kolik a kolikrát',
+      'app.compare.d': 'Porovnávej dvě hodnoty nebo navazuj dva vztahy.',
+      'app.geometry': 'Geometrické sítě',
+      'app.geometry.d': 'Procvičuj obsah a obvod ve dvou sítích.',
+      'app.visual': 'Slovní úlohy s obrázkem',
+      'app.visual.d': 'Pět témat s pruhy, tabulkami a spojnicemi.',
+      'app.division': 'Dělení',
+      'app.division.d': 'Procvičuj dělení beze zbytku a sleduj pokrok v mapě.',
       'app.words': 'Slovní úlohy',
       'app.words.d': 'Čtyři úlohy z přijímaček se simulátory a schématy.',
       'st.good': 'Jde samo', 'st.warn': 'Skoro', 'st.bad': 'Trénovat', 'st.none': 'Nevyzkoušeno',
@@ -83,8 +108,18 @@
       'u.notMe': "I'm not {name}",
       'u.apps': 'What shall we do?',
       'u.linked': 'This device is connected.',
+      'app.arithmetic': 'Multiplication and division',
+      'app.problemGroup': 'Word problems and geometry',
       'app.nasobilka': 'Times tables',
       'app.nasobilka.d': 'Practise multiplication and see what is already automatic.',
+      'app.compare': 'How many more? How many times as many?',
+      'app.compare.d': 'Practise one comparison or link two together in Czech.',
+      'app.geometry': 'Geometry grids',
+      'app.geometry.d': 'Practise area and perimeter in two grids.',
+      'app.visual': 'Word problems with diagrams',
+      'app.visual.d': 'Five topics with bars, tables and paths.',
+      'app.division': 'Division',
+      'app.division.d': 'Practise exact division and track your progress on the map.',
       'app.words': 'Word problems',
       'app.words.d': 'Four Czech entrance exam problems with interactive models and diagrams.',
       'st.good': 'Automatic', 'st.warn': 'Almost', 'st.bad': 'Practise', 'st.none': 'Not tried',
@@ -108,7 +143,15 @@
 
   function render() {
     const t = M.t, me = M.current();
-    const wordProblems = `<a class="app" href="slovni-ulohy/index.html"><span class="ico" aria-hidden="true">?</span><div><h3>${t('app.words')}</h3><p>${t('app.words.d')}</p></div></a>`;
+    const arithmeticIcon = lattice(7, 8);
+    const arithmetic = `<section class="arithmetic-group" aria-labelledby="arithmetic-title">
+      <h2 id="arithmetic-title">${t('app.arithmetic')}</h2>
+      <div class="arithmetic-cards">
+        <a class="app-tile" href="nasobilka/index.html">${arithmeticIcon}<div><h3>${t('app.nasobilka')}</h3><p>${t('app.nasobilka.d')}</p></div></a>
+        <a class="app-tile" href="deleni/index.html">${arithmeticIcon}<div><h3>${t('app.division')}</h3><p>${t('app.division.d')}</p></div></a>
+      </div>
+    </section>`;
+    const wordProblems = `<a class="app-tile" href="slovni-ulohy/index.html"><span class="ico" aria-hidden="true">?</span><div><h3>${t('app.words')}</h3><p>${t('app.words.d')}</p></div></a>`;
     document.documentElement.lang = M.lang();
     if (!me) {
       $('app').innerHTML = `
@@ -118,7 +161,14 @@
           <input type="text" id="name" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="go" placeholder="${t('u.name')}" aria-label="${t('u.name')}" required>
           <button class="btn primary big" type="submit">${t('u.go')}</button>
         </form>
+        ${arithmetic}
+        <section class="problem-group" aria-labelledby="problem-group-title">
+        <h2 id="problem-group-title">${t('app.problemGroup')}</h2>
+        <a class="app-tile" href="porovnavani/index.html"><span class="ico" aria-hidden="true">≷</span><div><h3>${t('app.compare')}</h3><p>${t('app.compare.d')}</p></div></a>
+        <a class="app-tile" href="porovnavani/index.html?mode=obrazky"><span class="ico" aria-hidden="true">▤</span><div><h3>${t('app.visual')}</h3><p>${t('app.visual.d')}</p></div></a>
+        <a class="app-tile" href="geometrie/index.html"><span class="ico" aria-hidden="true">△</span><div><h3>${t('app.geometry')}</h3><p>${t('app.geometry.d')}</p></div></a>
         ${wordProblems}
+        </section>
         <div class="row"><span></span><button class="btn ghost" id="lang">${t('u.lang')}</button></div>`;
       $('nameForm').onsubmit = e => {
         e.preventDefault();
@@ -143,8 +193,14 @@
           <div class="legend">${kinds.map(k => `<span><span class="sw ${k}"></span> ${t('st.' + k)} ${c[k]}</span>`).join('')}</div>
         </div>` : ''}
         <h2>${t('u.apps')}</h2>
-        <a class="app" href="nasobilka/index.html">${lattice(7, 8)}<div><h3>${t('app.nasobilka')}</h3><p>${t('app.nasobilka.d')}</p></div></a>
+        ${arithmetic}
+        <section class="problem-group" aria-labelledby="problem-group-title">
+        <h2 id="problem-group-title">${t('app.problemGroup')}</h2>
+        <a class="app-tile" href="porovnavani/index.html"><span class="ico" aria-hidden="true">≷</span><div><h3>${t('app.compare')}</h3><p>${t('app.compare.d')}</p></div></a>
+        <a class="app-tile" href="porovnavani/index.html?mode=obrazky"><span class="ico" aria-hidden="true">▤</span><div><h3>${t('app.visual')}</h3><p>${t('app.visual.d')}</p></div></a>
+        <a class="app-tile" href="geometrie/index.html"><span class="ico" aria-hidden="true">△</span><div><h3>${t('app.geometry')}</h3><p>${t('app.geometry.d')}</p></div></a>
         ${wordProblems}
+        </section>
         <div class="row">
           <button class="btn ghost" id="notMe">${t('u.notMe', { name: M.esc(me.name) })}</button>
           <button class="btn ghost" id="lang">${t('u.lang')}</button>
@@ -154,6 +210,29 @@
     }
     $('lang').onclick = () => { M.setLang(M.lang() === 'cs' ? 'en' : 'cs'); render(); };
   }
+
+  const install = $('install');
+  const installHelp = $('installHelp');
+  let installPrompt;
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) install.hidden = true;
+  addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+  });
+  install.onclick = async () => {
+    if (installPrompt) {
+      const prompt = installPrompt;
+      installPrompt = null;
+      await prompt.prompt();
+      return;
+    }
+    installHelp.hidden = !installHelp.hidden;
+    install.setAttribute('aria-expanded', String(!installHelp.hidden));
+  };
+  addEventListener('appinstalled', () => {
+    install.hidden = true;
+    installHelp.hidden = true;
+  });
 
   M.setChildMode(true);
   const linked = M.syncFromHash();

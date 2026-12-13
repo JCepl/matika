@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="cs">
+<html lang="cs" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Korálky · Matika</title>
+<link rel="stylesheet" href="../shared/core.css">
 <style>
   :root {
     color-scheme: light;
-    --ink: #25233b; --muted: #5f5b72; --line: #e6e0ef; --purple: #5734aa;
+    --purple: #5734aa;
     --pink: #932555; --pink-bg: #f9e3ee;
     --mint: #176451; --mint-bg: #def5e9;
     --blue: #244f98; --blue-bg: #e3edff;
@@ -24,11 +25,11 @@
   header { background: #fff; border-bottom: 1px solid var(--line); }
   .top, main { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
   .top { min-height: 4.2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; padding-block: .65rem; }
-  .brand { display: flex; gap: .6rem; align-items: center; font-weight: 850; letter-spacing: -.03em; }
-  .brand-mark { display: flex; gap: .18rem; align-items: center; background: #eee8ff; padding: .5rem; border-radius: .65rem; }
-  .brand-mark i { width: .48rem; height: .48rem; border-radius: 50%; background: #7452bd; }
-  .brand-mark i:nth-child(2) { background: #e573a4; }
-  .brand-mark i:nth-child(3) { background: #2c927b; }
+
+
+
+
+
   .task-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; }
   .task-nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .55rem; color: var(--purple); border-radius: .55rem; font-weight: 700; text-decoration: none; }
   .task-nav a[aria-current] { background: #f1eaff; }
@@ -180,11 +181,12 @@
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001s !important; animation-delay: 0s !important; } }
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body class="matika-task">
 <header>
   <div class="top">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Matika</div>
+    <a class="matika-brand" href="../index.html"><img src="../icons/icon-192.png" alt="">Matika</a>
     <nav class="task-nav" aria-label="Úlohy"><a href="index.html">Slovní úlohy</a><a href="koralky.html" aria-current="page">Korálky</a><a href="parkoviste.html">Parkoviště</a><a href="deti-v-dome.html">Děti v domě</a><a href="stejna-kniha.html">Stejná kniha</a></nav>
     <div class="modes" role="group" aria-label="Zobrazení úlohy">
       <button type="button" data-mode="simulator" aria-pressed="true">Simulátor</button>

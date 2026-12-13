@@ -1,0 +1,54 @@
+/* The simulator chrome follows Matika. Scene colours still identify quantities and objects. */
+.matika-task {
+  --purple: var(--accent);
+  --paper: var(--bg);
+  --soft: var(--accent-soft);
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.5 var(--font);
+}
+
+.matika-task > header { background: var(--surface); border-color: var(--line); }
+.matika-task > header .top {
+  width: min(1120px, calc(100% - 2rem));
+  min-height: 3.5rem;
+  gap: .4rem 1rem;
+  padding-block: .4rem;
+}
+.matika-task main h1 { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.04em; line-height: 1.1; }
+.matika-task main h2 { letter-spacing: -.025em; }
+.matika-task .card {
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.matika-task .top nav a {
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding-inline: .75rem;
+}
+
+.matika-task .top nav a[aria-current] { color: var(--ink); background: var(--accent-soft); }
+.matika-task .modes { background: var(--surface-2); border-color: var(--line); border-radius: .75rem; }
+.matika-task .modes button { min-height: 44px; border-radius: .55rem; }
+.matika-task .modes button[aria-pressed="true"] { background: var(--surface); color: var(--accent); }
+.matika-task button.primary { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.matika-task :is(button, input, select, summary, a):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.matika-task .task-list {
+  list-style: none;
+  padding: 0;
+  gap: .7rem;
+}
+
+.matika-task .task-list li { border: 0; background: transparent; }
+.matika-task .task-list .app-tile { text-decoration: none; }
+.matika-task .task-list .app-tile small { color: var(--ink-2); }
+
+.matika-task .task-list a.app-tile { display: flex; padding: .8rem; }
+.matika-task .task-list h2 { margin: 0 0 .2rem; }

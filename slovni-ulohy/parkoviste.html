@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="cs">
+<html lang="cs" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parkoviště · Matika</title>
+<link rel="stylesheet" href="../shared/core.css">
 <style>
   :root {
     color-scheme: light;
-    --ink: #243336; --muted: #4e6263; --line: #d4ded8; --purple: #185755;
+    --purple: #185755;
     --blue: #145769; --blue-bg: #dceff0; --rose: #69440b; --rose-bg: #f9e9c9;
     --mint: #234f41; --mint-bg: #e3efe4; --paper: #f1f4ee; --asphalt: #343e42;
   }
@@ -22,7 +23,7 @@
   header { background: #fafcf8; border-bottom: 1px solid var(--line); }
   .top, main { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
   .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .65rem 0; }
-  .brand { font-weight: 850; letter-spacing: -.035em; }
+
   .task-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem; }
   .task-nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .6rem; color: var(--purple); border-radius: .55rem; font-weight: 700; text-decoration: none; }
   .task-nav a[aria-current] { background: #dcece6; }
@@ -68,7 +69,7 @@
   .lot {
     --paint: #e7e5d9;
     display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 0 .18rem;
-    margin-top: .55rem; padding: .36rem;
+    margin-top: .55rem; padding: .36rem; overflow: hidden;
     border-radius: .85rem; border: 4px solid #b8c5ba;
     background: radial-gradient(circle, #e8eadd26 .55px, transparent .9px) 0 0 / 6px 7px,
                 radial-gradient(circle, #17252b8c .5px, transparent .9px) 2px 1px / 8px 9px,
@@ -84,6 +85,7 @@
   .bay { grid-column: span 4; }
   .bay:hover { background-color: #46565c; }
   .bay.recent { z-index: 1; outline: 2px solid #9cf2d8; outline-offset: -2px; }
+  .bay.exchanging { z-index: 3; }
   .bay:focus-visible { z-index: 2; outline-color: #cfffe9; outline-offset: 2px; }
   .drive-lane {
     grid-column: 1 / -1; position: relative; min-height: .78rem;
@@ -251,10 +253,11 @@
     .lot .vehicle.car { height: 1.1rem; }
   }
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body class="matika-task">
 <header><div class="top">
-  <div class="brand">Matika</div>
+  <a class="matika-brand" href="../index.html"><img src="../icons/icon-192.png" alt="">Matika</a>
   <nav class="task-nav" aria-label="Úlohy"><a href="index.html">Slovní úlohy</a><a href="koralky.html">Korálky</a><a href="parkoviste.html" aria-current="page">Parkoviště</a><a href="deti-v-dome.html">Děti v domě</a><a href="stejna-kniha.html">Stejná kniha</a></nav>
 </div></header>
 <main>
@@ -294,8 +297,8 @@
       </dl>
       <p class="goal" id="goal"></p>
       <div class="actions">
-        <button type="button" class="button swap" id="swapBus">Autobus za auta</button>
-        <button type="button" class="button" id="swapCars">Auta za autobus</button>
+        <button type="button" class="button swap" id="swapBus">1 autobus → 4 auta</button>
+        <button type="button" class="button" id="swapCars">4 auta → 1 autobus</button>
         <button type="button" class="button" id="resetLot">Obnovit</button>
       </div>
       <div class="lot" id="lot" role="group" aria-label="Parkoviště se 105 místy"></div>
@@ -327,6 +330,8 @@
   const bayCount = Math.floor(capacity / placesPerBus);
   const baysPerRow = 4;
   const compact = matchMedia('(max-width: 520px)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let exchange = null;
   const targetCarsPerBus = 3;
   const expectedBusCount = capacity / (placesPerBus + targetCarsPerBus);
   const expectedDifference = expectedBusCount * (targetCarsPerBus - 1);
@@ -407,6 +412,10 @@
     return action + ', řada ' + row + ', blok ' + block;
   }
 
+  function vehiclesFor(isBus) {
+    return isBus ? [makeVehicle('bus')] : Array.from({ length: placesPerBus }, () => makeVehicle('car'));
+  }
+
   function renderLot(changedIndex = -1) {
     let buses = 0;
     let cars = 1;
@@ -415,8 +424,7 @@
       button.setAttribute('aria-label', describeBay(index));
       button.classList.toggle('recent', index === changedIndex);
       if (button.dataset.vehicle !== String(isBus)) {
-        const vehicles = isBus ? [makeVehicle('bus')] : Array.from({ length: placesPerBus }, () => makeVehicle('car'));
-        button.replaceChildren(...vehicles);
+        button.replaceChildren(...vehiclesFor(isBus));
         button.dataset.vehicle = String(isBus);
       }
       if (isBus) buses++;
@@ -434,8 +442,66 @@
     byId('resetLot').disabled = buses === bayCount;
   }
 
-  function swap(index) {
-    bays[index] = !bays[index];
+  function animateVehicles(run, arriving) {
+    const animations = [...run.button.children].map((vehicle, index) => {
+      const bus = vehicle.classList.contains('bus');
+      const distance = Math.max(run.button.clientWidth * .6, 48);
+      const parked = { transform: 'translate(0, 0)', opacity: 1 };
+      const driving = {
+        transform: bus
+          ? `translateX(${arriving ? -distance : distance}px)`
+          : `translateY(${arriving ? 48 : -48}px)`,
+        opacity: 0
+      };
+      return vehicle.animate(arriving ? [driving, parked] : [parked, driving], {
+        duration: 360,
+        delay: index * 55,
+        easing: arriving ? 'ease-out' : 'ease-in',
+        fill: 'both'
+      });
+    });
+    run.animations = animations;
+    return Promise.all(animations.map(animation => animation.finished.catch(() => {})));
+  }
+
+  function stopExchange() {
+    if (!exchange) return;
+    const { button, animations } = exchange;
+    exchange = null;
+    animations.forEach(animation => animation.cancel());
+    button.classList.remove('exchanging');
+    lot.removeAttribute('aria-busy');
+    delete button.dataset.vehicle;
+  }
+
+  async function swap(index) {
+    if (exchange) return;
+    const button = bayButtons[index];
+    const isBus = !bays[index];
+
+    if (reducedMotion.matches || typeof button.firstElementChild.animate !== 'function') {
+      bays[index] = isBus;
+      renderLot(index);
+      return;
+    }
+
+    const run = exchange = { button, animations: [] };
+    button.classList.add('exchanging', 'recent');
+    lot.setAttribute('aria-busy', 'true');
+    byId('swapBus').disabled = true;
+    byId('swapCars').disabled = true;
+    byId('resetLot').disabled = false;
+
+    await animateVehicles(run, false);
+    if (exchange !== run) return;
+    run.animations.forEach(animation => animation.cancel());
+    button.replaceChildren(...vehiclesFor(isBus));
+    await animateVehicles(run, true);
+    if (exchange !== run) return;
+
+    bays[index] = isBus;
+    stopExchange();
+    button.dataset.vehicle = String(isBus);
     renderLot(index);
   }
 
@@ -447,6 +513,7 @@
   byId('swapBus').addEventListener('click', () => swapRandom(true));
   byId('swapCars').addEventListener('click', () => swapRandom(false));
   byId('resetLot').addEventListener('click', () => {
+    stopExchange();
     bays.fill(true);
     renderLot();
   });
@@ -464,6 +531,7 @@
     feedback.textContent = correct ? 'Správně. V simulátoru si můžeš prohlédnout stav ze zadání.' :
       'Zkus porovnat počet aut a autobusů v připraveném parkovišti.';
     feedback.hidden = false;
+    stopExchange();
     bays.fill(true);
     bays.fill(false, 0, bayCount - expectedBusCount);
     setMode('simulator');
@@ -477,6 +545,7 @@
     byId('submit').hidden = false;
     byId('restart').hidden = true;
     byId('feedback').hidden = true;
+    stopExchange();
     bays.fill(true);
     renderLot();
     answer.focus();

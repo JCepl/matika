@@ -15,15 +15,15 @@
   header.hero p { color: var(--ink-2); max-width: 60ch; }
   section { margin-bottom: 24px; }
   /* flat coloured bricks */
-  :root { --b-blue: #2f6fd0; --b-red: #d03b3b; --b-yellow: #f2b705; --b-green: #1c9a4a; --b-ink: #fff; }
+  :root { --b-blue: var(--accent); --b-red: #963b61; --b-yellow: #f6d474; --b-green: #246751; --b-ink: var(--on-accent); }
   .brick {
     position: relative; border-radius: 12px;
     background: var(--brick, var(--b-blue)); color: var(--b-ink);
     box-shadow: none;
   }
   .brick.yellow { --brick: var(--b-yellow); --b-ink: #1b1b1a; }
-  .brick.red { --brick: var(--b-red); }
-  .brick.green { --brick: var(--b-green); }
+  .brick.red { --brick: var(--b-red); --b-ink: #fff; }
+  .brick.green { --brick: var(--b-green); --b-ink: #fff; }
   .brick.blue { --brick: var(--b-blue); }
 
   .kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
@@ -34,6 +34,10 @@
   .kid .nm { font-weight: 700; font-size: 1.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kid .x { grid-column: 2; grid-row: 1; border: 0; background: none; color: inherit; opacity: .7; cursor: pointer; font-size: 1.2rem; padding: 4px 6px; }
   .kid .stat { grid-column: 1 / -1; margin-top: 6px; }
+  .comparison-report { grid-column: 1 / -1; min-width: 0; margin-top: 8px; overflow-wrap: anywhere; }
+  .comparison-report summary { cursor: pointer; }
+  .comparison-report details { margin-top: 6px; }
+  .comparison-report a { color: inherit; }
   .kid .meter { height: 10px; border-radius: 999px; background: rgba(0, 0, 0, .25); display: flex; overflow: hidden; gap: 2px; }
   .kid .meter span { display: block; height: 100%; background: #fff; }
   .kid .meter .warn { background: #ffd24a; }
@@ -45,17 +49,10 @@
   .kid .sub a:focus-visible { outline: 3px solid var(--b-ink); outline-offset: 2px; }
   .add-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
 
+  .app-group { grid-column: 1 / -1; }
+  .app-group-title { margin: 0 0 .65rem; font-size: 1rem; }
   .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-  .app { position: relative; display: block; text-decoration: none; color: var(--ink); }
-  .app .top { padding: 14px 16px 12px; display: flex; align-items: center; gap: 14px; }
-  .app .top svg { width: 64px; height: 64px; flex: none; border-radius: 6px; background: rgba(0, 0, 0, .2); padding: 3px; }
-  .app .top .ico { font-weight: 800; font-size: 1.7rem; letter-spacing: -.02em; }
-  .app .body { background: var(--surface); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); padding: 12px 16px 16px; box-shadow: var(--shadow); }
-  .app .brick { margin-top: 0; border-radius: var(--radius) var(--radius) 0 0; }
-  .app h3 { margin: 0; font-size: 1.2rem; }
-  .app p { color: var(--ink-2); margin: 0; font-size: .95rem; }
-  a.app:hover .body { border-color: var(--accent); }
-  a.app:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+
   .app.soon { opacity: .6; }
   .app.soon .brick { --brick: var(--none); --b-ink: var(--on-none); }
   .app.soon .body { border-style: dashed; box-shadow: none; }
@@ -72,6 +69,7 @@
 </style>
 </head>
 <body>
+<header class="matika-header"><div class="matika-header-inner"><a class="matika-brand" href="index.html"><img src="icons/icon-192.png" alt="">Matika</a></div></header>
 <header class="hero">
   <h1 data-i18n="par.title"></h1>
   <p><a href="index.html" data-i18n="par.kids"></a></p>
@@ -114,6 +112,8 @@
 
 <script src="shared/core.js"></script>
 <script src="nasobilka/stats.js"></script>
+<script src="porovnavani/cermat.js"></script>
+<script src="porovnavani/report.js"></script>
 <script>
 (() => {
   const M = Matika;
@@ -134,10 +134,13 @@
       'hub.noProfile': 'Nejdřív přidej jméno.',
       'hub.apps': 'Aplikace',
       'hub.soon': 'připravujeme',
+      'app.arithmetic': 'Násobení a dělení',
       'app.nasobilka': 'Násobilka',
       'app.nasobilka.d': 'Co už umím? Mapa malé násobilky 1–10: co jde samo, co je pomalé a kde vznikají chyby.',
+      'app.division': 'Dělení',
+      'app.division.d': 'Procvičování dělení a mapa pokroku pro každé dítě.',
       'app.more': 'Další aplikace',
-      'app.more.d': 'Sčítání a odčítání zpaměti, dělení, zlomky, slovní úlohy…',
+      'app.more.d': 'Sčítání a odčítání zpaměti, zlomky…',
       'hub.data': 'Data',
       'hub.dataLead': 'Výsledky se ukládají jen v tomhle prohlížeči na tomhle zařízení. Zálohu si stáhni do souboru; ze souboru ji jde obnovit i na jiném zařízení.',
       'hub.export': 'Stáhnout zálohu',
@@ -187,10 +190,13 @@
       'hub.noProfile': 'Add a name first.',
       'hub.apps': 'Apps',
       'hub.soon': 'coming later',
+      'app.arithmetic': 'Multiplication and division',
       'app.nasobilka': 'Times tables',
       'app.nasobilka.d': 'What do I know? A map of the 1–10 times tables: what is automatic, what is slow and where mistakes happen.',
+      'app.division': 'Division',
+      'app.division.d': 'Division practice and a progress map for each child.',
       'app.more': 'More apps',
-      'app.more.d': 'Mental addition and subtraction, division, fractions, word problems…',
+      'app.more.d': 'Mental addition and subtraction, fractions…',
       'hub.data': 'Data',
       'hub.dataLead': 'Results are stored only in this browser on this device. Download a backup file; it can be restored here or on another device.',
       'hub.export': 'Download backup',
@@ -239,9 +245,10 @@
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${r}<path d="M50 0V100M0 50H100" stroke="#2f6fd0" stroke-width="2"/></svg>`;
   };
 
+  const arithmeticIcon = lattice(7, 8);
   const APPS = [
-    { href: 'nasobilka/index.html', key: 'nasobilka', color: 'blue', art: lattice(7, 8) },
-    { ico: '+ − ÷', key: 'more', soon: true, color: 'blue' },
+    { href: 'nasobilka/index.html', key: 'nasobilka', art: arithmeticIcon },
+    { href: 'deleni/index.html', key: 'division', art: arithmeticIcon },
   ];
 
   const $ = id => document.getElementById(id);
@@ -258,6 +265,10 @@
     $('profiles').innerHTML = M.profiles().map((p, i) => {
       const sm = NasobilkaStats.summarize(M.loadFor(p.id, 'nasobilka', null));
       const c = sm?.counts;
+      const division = NasobilkaStats.summarize(M.loadFor(p.id, 'deleni', null));
+      const attempts = M.loadFor(p.id, 'porovnavani', {})?.attempts || [];
+      const comparisons = comparisonReport(attempts.filter(a => a.diagramExpected == null), M.esc);
+      const visuals = comparisonReport(attempts.filter(a => a.diagramExpected != null), M.esc, 'Slovní úlohy s obrázkem');
       const meter = c ? ['good', 'warn', 'bad'].filter(k => c[k]).map(k => `<span class="${k}" style="width:${c[k]}%"></span>`).join('') : '';
       return `
       <div class="kid brick ${BRICKS[i % BRICKS.length]}${cur?.id === p.id ? ' cur' : ''}">
@@ -272,14 +283,25 @@
             <a href="nasobilka/index.html#map" data-stats="${p.id}">${t('kid.stats')}</a>
           </div>
         </div>
+        <div class="stat sub">
+          <span>${t('app.division')}: ${division ? t('kid.auto', { g: division.counts.good }) : t('kid.none')}</span>
+          <a href="deleni/index.html#map" data-stats="${p.id}">${t('kid.stats')}</a>
+        </div>
+        ${comparisons}
+        ${visuals}
       </div>`;
     }).join('');
 
-    $('apps').innerHTML = APPS.map(a => {
-      const top = `<div class="brick ${a.color} top">${a.art || `<span class="ico">${a.ico}</span>`}<h3 style="color:inherit">${t('app.' + a.key)}</h3></div>`;
-      const body = `<div class="body"><p>${t('app.' + a.key + '.d')}</p>${a.soon ? `<p class="small muted" style="margin-top:8px">${t('hub.soon')}</p>` : ''}</div>`;
-      return a.soon ? `<div class="app soon">${top}${body}</div>` : `<a class="app" href="${a.href}" data-app>${top}${body}</a>`;
-    }).join('');
+    const arithmeticCards = APPS.map(a => `<a class="app-tile" href="${a.href}" data-app>
+      ${a.art}<div><h3>${t('app.' + a.key)}</h3><p>${t('app.' + a.key + '.d')}</p></div>
+    </a>`).join('');
+    $('apps').innerHTML = `<section class="app-group" aria-labelledby="parent-arithmetic-title">
+      <h3 class="app-group-title" id="parent-arithmetic-title">${t('app.arithmetic')}</h3>
+      <div class="apps">${arithmeticCards}</div>
+    </section>
+    <div class="app-tile">
+      <span class="ico" aria-hidden="true">+ −</span><div><h3>${t('app.more')}</h3><p>${t('app.more.d')}</p><p class="small muted">${t('hub.soon')}</p></div>
+    </div>`;
     renderSync();
   }
 

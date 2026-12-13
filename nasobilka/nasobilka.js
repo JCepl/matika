@@ -7,7 +7,8 @@
 const M = Matika;
 const t = M.t;
 
-const APP = 'nasobilka';
+const division = new URLSearchParams(location.search).get('mode') === 'division';
+const APP = division ? 'deleni' : 'nasobilka';
 const NS = NasobilkaStats;
 const { N, WINDOW, key } = NS;
 const RETRIES = 2;         // a missed fact comes back at most twice in the same session
@@ -31,6 +32,7 @@ M.addStrings({
     'start.tables': 'Které násobilky?',
     'start.all': 'Všechny',
     'start.go': 'Začít',
+    'start.division': 'Přejít na dělení',
     'start.adv': 'Pokročilé nastavení',
     'start.viz': 'Obrázek k příkladu',
     'start.vizOn': 'Ukazovat při počítání',
@@ -105,6 +107,7 @@ M.addStrings({
     'start.tables': 'Which tables?',
     'start.all': 'All',
     'start.go': 'Start',
+    'start.division': 'Go to division',
     'start.adv': 'Advanced settings',
     'start.viz': 'Picture for the problem',
     'start.vizOn': 'Show while solving',
@@ -169,11 +172,45 @@ M.addStrings({
   },
 });
 
+if (division) M.addStrings({
+  cs: {
+    title: 'Dělení',
+    op: ':',
+    'start.tables': 'Kterými čísly dělit?',
+    'start.division': 'Přejít na násobilku',
+    'start.vizNote': 'Obdélník ukazuje dělenec rozdělený do stejných řádků. Dělitel určuje počet řádků a výsledek je počet čtverečků v jednom řádku.',
+    'viz.label': '{total} čtverečků v {a} řádcích, po {b} v každém',
+    'map.title': 'Mapa dělení',
+    'map.axes': 'Řádek = dělitel, sloupec = výsledek dělení. Číslo v políčku = typický čas správné odpovědi v sekundách. Klepni na políčko pro detail.',
+    'map.tip2': 'U červených příkladů si nejdřív pomoz násobilkou: u 42 : 6 hledej číslo, které po vynásobení šesti dává 42.',
+    'd.mirror': 'Stejný dělenec',
+    'set.reset': 'Smazat výsledky dělení pro {name}',
+    'set.resetConfirm': 'Opravdu smazat všechny výsledky dělení pro {name}? Nejde to vrátit.',
+  },
+  en: {
+    title: 'Division',
+    op: '÷',
+    'start.tables': 'Which divisors?',
+    'start.division': 'Go to times tables',
+    'start.vizNote': 'The rectangle shows the dividend split into equal rows. The divisor is the number of rows and the answer is the number of squares in each row.',
+    'viz.label': '{total} squares in {a} rows, {b} in each',
+    'map.title': 'Division map',
+    'map.axes': 'Row = divisor, column = quotient. The number in a cell is the typical time of a correct answer in seconds. Tap a cell for details.',
+    'map.tip2': 'For red facts, try multiplication first: for 42 ÷ 6, find the number that gives 42 when multiplied by 6.',
+    'd.mirror': 'Same dividend',
+    'set.reset': 'Delete division results for {name}',
+    'set.resetConfirm': 'Really delete all division results for {name}? This cannot be undone.',
+  },
+});
+
 const profile = M.requireProfile('../index.html');
 if (!profile) return;
 
 const $ = id => document.getElementById(id);
-const q = (a, b) => `${a} ${t('op')} ${b}`;
+// The fact key keeps the same two factors in both modes. In division they are divisor and quotient.
+const operands = (a, b) => division ? [a * b, a] : [a, b];
+const result = (a, b) => division ? b : a * b;
+const q = (a, b) => operands(a, b).join(` ${t('op')} `);
 const secs = ms => `${M.fmt(ms / 1000)} s`;
 const shuffle = xs => { for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [xs[i], xs[j]] = [xs[j], xs[i]]; } return xs; };
 
@@ -195,7 +232,7 @@ function vizHtml(a, b) {
   let lines = '';
   for (const k of [2, 4, 6, 8]) lines += `<path class="v2" d="M${M0 + k * C} ${M0}V${M0 + W}M${M0} ${M0 + k * C}H${M0 + W}"/>`;
   lines += `<path class="v5" d="M${M0 + W / 2} ${M0}V${M0 + W}M${M0} ${M0 + W / 2}H${M0 + W}"/>`;
-  return `<svg viewBox="0 0 ${W + M0} ${W + M0}" role="img" aria-label="${t('viz.label', { a, b })}">${cells}${lines}${nums}</svg>`;
+  return `<svg viewBox="0 0 ${W + M0} ${W + M0}" role="img" aria-label="${t('viz.label', { a, b, total: a * b })}">${cells}${lines}${nums}</svg>`;
 }
 
 // ---------------------------------------------------------------- data
@@ -228,7 +265,7 @@ function buildQueue() {
 
   const cells = [];
   for (let a = 1; a <= N; a++) for (let b = 1; b <= N; b++) {
-    if (tables.includes(a) || tables.includes(b)) cells.push({ a, b, st: stats[key(a, b)] });
+    if (tables.includes(a) || (!division && tables.includes(b))) cells.push({ a, b, st: stats[key(a, b)] });
   }
   const known = cells.filter(c => c.st.status === 'good' && !c.st.provisional);
   const open = cells.filter(c => !known.includes(c));
@@ -276,8 +313,9 @@ function nextProblem() {
   Object.assign(S, { input: '', mode: 'answer', busy: false, firstKey: null, away: document.hidden, viz: data.settings.showVisual });
   $('fan').dataset.pet = data.settings.pet || 'dragon';
   $('viz').innerHTML = S.viz ? vizHtml(a, b) : '';
-  $('qa').textContent = a;
-  $('qb').textContent = b;
+  const [left, right] = operands(a, b);
+  $('qa').textContent = left;
+  $('qb').textContent = right;
   $('hint').innerHTML = '';
   $('answer').className = 'answer';
   renderAnswer();
@@ -303,7 +341,7 @@ function submit() {
   if (!S.input) return;
   const item = S.queue[S.idx];
   const { a, b } = item;
-  const c = a * b;
+  const c = result(a, b);
   const val = Number(S.input);
 
   // after a mistake the child copies the right answer once before moving on
@@ -426,6 +464,7 @@ function renderStart() {
   $('view-start').innerHTML = `
     <h1>${t('start.hello', { name: M.esc(profile.name) })}</h1>
     <p class="lead">${t('start.lead')}</p>
+    <p><a href="${division ? 'index.html' : '../deleni/index.html'}">${t('start.division')}</a></p>
     <div class="block">
       <h3>${t('set.pet')}</h3>
       <div class="pets" id="petPick">
@@ -581,7 +620,7 @@ function renderMap() {
     if (!cell || e.pointerType !== 'mouse') return hideTip();
     const [a, b] = cell.dataset.k.split('x').map(Number);
     const st = stats[cell.dataset.k];
-    showTip(e, `<b>${q(a, b)} = ${a * b}</b><br>${t('st.' + st.status)}${st.provisional ? ` (${t('st.prov')})` : ''}${st.med != null ? `<br>${t('d.median')}: ${secs(st.med)}` : ''}`);
+    showTip(e, `<b>${q(a, b)} = ${result(a, b)}</b><br>${t('st.' + st.status)}${st.provisional ? ` (${t('st.prov')})` : ''}${st.med != null ? `<br>${t('d.median')}: ${secs(st.med)}` : ''}`);
   };
   hm.onpointerleave = hideTip;
   bindHistoryTips();
@@ -590,7 +629,7 @@ function renderMap() {
 function detailHtml(k, stats) {
   const [a, b] = k.split('x').map(Number);
   const st = stats[k];
-  const head = `<h3>${q(a, b)} = ${a * b}</h3>
+  const head = `<h3>${q(a, b)} = ${result(a, b)}</h3>
     <div class="badge"><span class="sw ${st.status}"></span>${t('st.' + st.status)}${st.provisional ? ` · ${t('st.prov')}` : ''}</div>
     <div class="viz detail-viz">${vizHtml(a, b)}</div>`;
   const all = data.attempts.filter(x => x.a === a && x.b === b);

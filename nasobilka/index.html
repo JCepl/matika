@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Násobilka</title>
 <link rel="stylesheet" href="../shared/core.css">
+<link rel="stylesheet" href="../shared/number-pad.css">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#4a3aa7">
 <link rel="icon" href="../icons/icon-192.png">
@@ -30,35 +31,14 @@
 
   /* ---- practice ---- */
   .practice { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
-  .ptop { width: 100%; display: flex; align-items: center; gap: 12px; }
-  .pbar { flex: 1; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-  .pbar div { height: 100%; background: var(--accent); border-radius: 999px; transition: width .25s; }
-  .pcount { font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 4.5ch; text-align: right; }
   .problem {
     display: flex; align-items: baseline; justify-content: center; gap: .3em;
     font-size: clamp(3rem, 16vw, 5rem); font-weight: 700; font-variant-numeric: tabular-nums;
     margin: 36px 0 8px; letter-spacing: -.01em;
   }
   .problem .op, .problem .eq { color: var(--muted); font-weight: 500; }
-  .answer {
-    min-width: 2.3ch; text-align: center; border-bottom: 5px solid var(--line-strong);
-    color: var(--accent); transition: color .15s, border-color .15s;
-  }
-  .answer:empty::before { content: "\00a0"; }
-  .answer.ok { color: var(--good-ink); border-color: var(--good); }
-  .answer.wrong { color: var(--bad-ink); border-color: var(--bad); text-decoration: line-through; text-decoration-thickness: 4px; }
-  .answer.copy { border-color: var(--warn); }
   .hint { min-height: 3.2em; text-align: center; font-size: 1.15rem; color: var(--ink-2); margin: 4px 0 12px; }
   .hint strong { color: var(--ink); font-size: 1.4rem; }
-  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 340px; }
-  .keypad button {
-    font: inherit; font-size: 1.9rem; font-weight: 600; height: 68px; border-radius: 16px;
-    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
-    cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
-  }
-  .keypad button:active { background: var(--surface-2); transform: scale(.97); }
-  .keypad .k-ok { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-size: 1.4rem; }
-  .keypad .k-del { font-size: 1.5rem; color: var(--ink-2); }
   @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
   .shake { animation: shake .25s 2; }
 
@@ -209,20 +189,22 @@
 </style>
 </head>
 <body>
-<header class="topbar" id="topbar">
-  <a class="back" href="../index.html" data-i18n="back"></a>
+<header class="matika-header topbar" id="topbar">
+<div class="matika-header-inner">
+  <a class="back matika-brand" href="../index.html" aria-label="Matika"><img src="../icons/icon-192.png" alt="">Matika</a>
   <span class="who" id="who"></span>
   <nav class="tabs" role="tablist">
     <button role="tab" data-view="start" data-i18n="tab.practice"></button>
     <button role="tab" data-view="map" data-i18n="tab.map"></button>
     <button role="tab" data-view="settings" data-i18n="tab.settings"></button>
   </nav>
+</div>
 </header>
 
 <main class="wrap">
   <section class="view start" id="view-start" hidden></section>
 
-  <section class="view practice" id="view-practice" hidden>
+  <section class="view practice practice-panel" id="view-practice" hidden>
     <div class="ptop">
       <div class="pbar"><div id="pfill"></div></div>
       <span class="pcount" id="pcount"></span>

@@ -2,16 +2,16 @@
 
 :root {
   color-scheme: light;
-  --bg: #f6f5f1;
-  --surface: #fcfcfb;
-  --surface-2: #efeee9;
-  --ink: #1b1b1a;
-  --ink-2: #52514e;
-  --muted: #6f6d68;
-  --line: #e1e0d9;
-  --line-strong: #c3c2b7;
+  --bg: #f7f6fb;
+  --surface: #ffffff;
+  --surface-2: #efedf7;
+  --ink: #232039;
+  --ink-2: #514d69;
+  --muted: #69657d;
+  --line: #dfdbea;
+  --line-strong: #bcb6d1;
   --accent: #4a3aa7;
-  --accent-soft: #e8e5f8;
+  --accent-soft: #ece8ff;
   --on-accent: #ffffff;
   /* status: good / warning / critical + "not tried yet" */
   --good: #0ca30c;
@@ -24,8 +24,8 @@
   --on-none: #898781;
   --good-ink: #006300;
   --bad-ink: #b3261e;
-  --radius: 14px;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 6px 20px rgba(0, 0, 0, .05);
+  --radius: 16px;
+  --shadow: 0 2px 6px #3026510a, 0 9px 24px #3026510b;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -80,12 +80,13 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;   /* no pull-to-refresh mid-round on Android */
 }
-h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
-h1 { font-size: 1.75rem; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; letter-spacing: -.025em; }
+h1 { font-size: clamp(1.75rem, 3.8vw, 2.4rem); }
 h2 { font-size: 1.25rem; }
 h3 { font-size: 1rem; }
 p { margin: 0 0 .75em; }
 a { color: var(--accent); }
+:is(a, button, input, select, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
 .wrap { max-width: 1040px; margin: 0 auto; padding: 16px; }
@@ -136,15 +137,6 @@ a { color: var(--accent); }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 
 /* ---- top bar ---- */
-.topbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 10px 16px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
 .topbar .who { font-weight: 600; margin-right: auto; }
 .topbar a.back { text-decoration: none; font-weight: 600; }
 .tabs { display: flex; gap: 4px; }
@@ -176,4 +168,92 @@ input[type="number"], input[type="text"] {
   background: var(--surface);
   color: var(--ink);
   max-width: 220px;
+}
+
+/* Common navigation and app cards. */
+.matika-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.matika-header-inner {
+  width: min(1120px, calc(100% - 2rem));
+  min-height: 3.5rem;
+  margin-inline: auto;
+  padding-block: .4rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+}
+
+.matika-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 780;
+  letter-spacing: -.025em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.matika-brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: .5rem;
+}
+
+.topbar .matika-brand { flex: 0 0 auto; }
+
+.app-tile {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  min-width: 0;
+  min-height: 5.25rem;
+  padding: .8rem;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+a.app-tile:hover { border-color: var(--accent); }
+a.app-tile:active { background: var(--surface-2); }
+.app-tile h3 { margin: 0 0 .2rem; font-size: 1.15rem; }
+.app-tile p { margin: 0; color: var(--ink-2); font-size: .9rem; }
+.app-tile :is(svg, .ico) {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: none;
+  border-radius: .65rem;
+}
+.app-tile svg { background: var(--accent); padding: .2rem; }
+.app-tile .ico { background: var(--accent-soft); color: var(--accent); font-size: 1.5rem; font-weight: 800; }
+
+/* The same spacing and surfaces frame the short practice screens. */
+.practice-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(.8rem, 3vw, 1.25rem);
+}
+.practice-options {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .5rem;
+}
+.matika-header-inner .tabs { flex-wrap: wrap; }
+@media (max-width: 430px) {
+  .matika-header-inner .tabs { width: 100%; }
+  .matika-header-inner .tabs button { flex: 1; padding-inline: .5rem; }
 }

@@ -1,6 +1,5 @@
 :root {
   color-scheme: light;
-  --ink: #29323d; --muted: #505e65; --line: #dbe4e2; --accent: #245951;
   --paper: #f2f6f2; --soft: #e5f0e9; --blue: #3c6580; --rose: #9a5261;
 }
 * { box-sizing: border-box; }
@@ -10,7 +9,7 @@ header { background: #fff; border-bottom: 1px solid var(--line); }
 .shell { width: min(1050px, calc(100% - 1.5rem)); margin-inline: auto; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .6rem; min-height: 3.5rem; }
 a { color: var(--accent); }
-.brand { color: var(--ink); font-weight: 830; text-decoration: none; letter-spacing: -.03em; }
+
 .top nav { display: flex; flex-wrap: wrap; gap: .2rem; }
 .top nav a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: .5rem; border-radius: .55rem; font-size: .91rem; font-weight: 700; text-decoration: none; }
 .top nav a[aria-current] { background: var(--soft); }

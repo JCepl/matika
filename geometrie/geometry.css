@@ -1,0 +1,29 @@
+.geometry { width: min(100%, 36rem); }
+.geometry-controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: .85rem; }
+.geometry-controls .chip { padding-inline: .85rem; }
+.task { padding: .8rem; }
+.task-heading { display: flex; align-items: baseline; gap: .5rem; justify-content: space-between; }
+.task-heading h2 { font-size: 1.08rem; margin: 0; }
+.board { width: min(100%, 28rem); margin: .55rem auto 0; position: relative; }
+.board canvas { display: block; width: 100%; height: auto; }
+.spots { position: absolute; inset: 0; }
+.spot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.spot:focus-visible { background: #ffffff60; outline-offset: -3px; }
+.grid-note { margin: .35rem 0 0; color: var(--muted); font-size: .85rem; text-align: center; }
+.geometry-answer { width: fit-content; margin: .45rem auto .65rem; font-size: 1.7rem; font-weight: 700; }
+.geometry .keypad { margin: 0 auto; }
+.geometry-result { margin-top: .65rem; text-align: center; }
+.geometry-result p:empty { display: none; }
+@media (max-width: 460px) {
+  .geometry { padding-inline: 12px; }
+  .geometry .keypad { gap: .4rem; }
+  .geometry .keypad button { height: 52px; }
+}

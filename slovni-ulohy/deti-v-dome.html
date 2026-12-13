@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="cs">
+<html lang="cs" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Děti v domě · Matika</title>
+<link rel="stylesheet" href="../shared/core.css">
 <style>
   :root {
     color-scheme: light;
-    --ink: #30263c; --muted: #63586c; --line: #e6dbe9; --accent: #624181;
     --paper: #f7f3f4; --house: #fffaf3; --girl: #804457; --boy: #365d73; --green: #285c47;
   }
   * { box-sizing: border-box; }
@@ -21,7 +21,7 @@
   header { background: #fff; border-bottom: 1px solid var(--line); }
   .top, main { width: min(1080px, calc(100% - 1.5rem)); margin-inline: auto; }
   .top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .25rem .9rem; padding-block: .42rem; }
-  .brand { font-weight: 850; letter-spacing: -.03em; }
+
   .nav { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; }
   .nav a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: .5rem; border-radius: .55rem; color: var(--accent); font-size: .91rem; font-weight: 730; text-decoration: none; }
   .nav a[aria-current] { background: #eee3f5; }
@@ -103,10 +103,11 @@
     .problem { order: 0; } #simulator, #schema { order: 1; } .answers { order: 2; }
   }
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body class="matika-task">
 <header><div class="top">
-  <div class="brand">Matika</div>
+  <a class="matika-brand" href="../index.html"><img src="../icons/icon-192.png" alt="">Matika</a>
   <nav class="nav" aria-label="Úlohy"><a href="index.html">Slovní úlohy</a><a href="koralky.html">Korálky</a><a href="parkoviste.html">Parkoviště</a><a href="deti-v-dome.html" aria-current="page">Děti v domě</a><a href="stejna-kniha.html">Stejná kniha</a></nav>
 </div></header>
 <main>
